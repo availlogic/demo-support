@@ -102,6 +102,16 @@ curl -X POST http://localhost:3000/api/chat \
   }'
 ```
 
+### Verifying LLM vs Offline Fallback Mode (验证模型模式)
+
+When `LLM_API_KEY` is configured in Cloudflare Pages environment variables, the system executes real-time inference calls via the LLM Gateway (~1-3s latency). If `LLM_API_KEY` is not set, the system instantly responds via the deterministic rule-based offline fallback handler (<1s latency).
+
+To verify which mode your deployment is currently using:
+1. Send an out-of-scope/creative query (e.g. `"用中文写一首关于键盘的五言绝句"` or `"请解释什么是量子纠缠"`).
+2. **Rule-based Fallback**: Matches no predefined keywords and immediately returns the static default fallback string:
+   > *"I'd be happy to help! You can check your order status by providing your order number (e.g. **TG-12345**), ask about our **30-day return policy**, or inquire about TechGear products."*
+3. **LLM Active**: Intelligently processes and fulfills the out-of-scope request.
+
 ---
 
 ## License
