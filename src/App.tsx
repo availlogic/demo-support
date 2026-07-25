@@ -5,12 +5,8 @@ import { ChatInterface } from './components/ChatInterface';
 import { InsightsSidebar } from './components/InsightsSidebar';
 import { useChat } from './hooks/useChat';
 import { useViewport } from './hooks/useViewport';
-import { useIframeAutoHeight } from './hooks/useIframeAutoHeight';
 
 export const App: React.FC = () => {
-  // 启用 iframe 高度自适应通信
-  useIframeAutoHeight();
-
   const {
     messages,
     isLoading,
