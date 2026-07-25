@@ -82,7 +82,9 @@ npm run dev
    npx wrangler secret put LLM_API_KEY
    ```
 2. Configure non-secret environment variables (`LLM_BASE_URL`, `LLM_MODEL_NAME`, `RATE_LIMIT_MAX`) in `wrangler.toml`.
-3. Deploy to Cloudflare Pages:
+3. Cloudflare Pages Functions Routing (`public/_routes.json`):
+   The project configures `public/_routes.json` to ensure only `/api/*` requests trigger Cloudflare Pages Functions (`functions/`), while all static assets (`/assets/*`, `/*.*`) bypass edge functions and are served directly by Cloudflare CDN to avoid MIME type errors.
+4. Deploy to Cloudflare Pages:
    ```bash
    npx wrangler pages deploy dist --project-name=demo-support
    ```
