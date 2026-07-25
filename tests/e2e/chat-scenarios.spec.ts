@@ -13,7 +13,7 @@ test.describe('TechGear Support Chat Widget E2E Scenarios', () => {
   }
 
   test('AC-1: Greeting message & 4 Quick Action pills render on initial load', async ({ page }) => {
-    await expect(page.getByTestId('topbar')).toBeVisible();
+    await expect(page.getByTestId('topbar')).not.toBeAttached();
     await expect(page.getByTestId('scene-header')).toBeVisible();
     await expect(page.getByText("Hi! I'm TechGear's AI assistant")).toBeVisible();
     await expect(page.getByTestId('quick-actions')).toBeVisible();

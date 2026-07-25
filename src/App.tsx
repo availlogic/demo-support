@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Topbar } from './components/Topbar';
 import { SceneHeader } from './components/SceneHeader';
 import { ChatInterface } from './components/ChatInterface';
 import { InsightsSidebar } from './components/InsightsSidebar';
@@ -21,7 +20,6 @@ export const App: React.FC = () => {
 
   return (
     <div className="app-container">
-      <Topbar />
       <SceneHeader />
 
       <main className="main-content">

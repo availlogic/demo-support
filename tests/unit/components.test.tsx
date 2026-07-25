@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { Topbar } from '../../src/components/Topbar';
 import { SceneHeader } from '../../src/components/SceneHeader';
 import { QuickActions } from '../../src/components/QuickActions';
 import { TypingIndicator } from '../../src/components/TypingIndicator';
@@ -13,14 +12,6 @@ import { ChatMessage } from '../../src/components/ChatMessage';
 import { TelemetryMetrics } from '../../src/types/telemetry';
 
 describe('UI Components Test Suite', () => {
-  it('Topbar renders AvailLogic branding and exit link without marketing CTAs', () => {
-    render(<Topbar />);
-    expect(screen.getByTestId('topbar')).toBeInTheDocument();
-    expect(screen.getByText('AvailLogic')).toBeInTheDocument();
-    const exitLink = screen.getByTestId('exit-link');
-    expect(exitLink).toHaveAttribute('href', 'https://availlogic.com');
-  });
-
   it('SceneHeader renders merchant logo, title, and online badge', () => {
     render(<SceneHeader />);
     expect(screen.getByTestId('scene-header')).toBeInTheDocument();
