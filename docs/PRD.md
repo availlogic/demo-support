@@ -241,7 +241,7 @@ This PRD directly aligns with the strategic vision set forth in `docs/Vision.md`
   > "You've been connected to the next available agent. In a live system, a human agent would take over here with full context of our conversation."
 
 ### FR-8: Rate Limiting & Error States
-- **FR-8.1**: Enforce IP-based rate limiting via Cloudflare KV (`RATE_LIMIT_KV`) with limit `RATE_LIMIT_MAX` (default: 30 requests/hour per IP).
+- **FR-8.1**: Enforce IP-based sliding window rate limiting via Cloudflare KV (`RATE_LIMIT_KV`, `rate:{IP}`) with limit `RATE_LIMIT_MAX` (default: 10 requests/hour per IP).
 - **FR-8.2**: Return HTTP 429 when rate limit is exceeded, triggering rate limit banner in chat interface:
   > "This demo has reached its usage limit. Visit availlogic.com to see how we can build this for your business."
 - **FR-8.3**: Display user-friendly error message on API network failure ("I'm having a temporary issue. Please try sending your message again.").
@@ -324,7 +324,7 @@ This PRD directly aligns with the strategic vision set forth in `docs/Vision.md`
 | :--- | :--- | :--- | :--- |
 | **LLM Latency Spike (> 2.0s)** | Degraded demonstration impact | Medium | Optimize system prompt length; stream or limit context turns to 10. |
 | **JSON Metadata Parsing Error** | Telemetry panel breakdown | High | Enforce strict schema fallback handling in `/api/chat` function. |
-| **API Cost Volatility / Abuse** | Unbounded Anthropic API costs | High | KV IP rate limiting (`RATE_LIMIT_MAX = 30` requests/hour) returning HTTP 429. |
+| **API Cost Volatility / Abuse** | Unbounded Anthropic API costs | High | KV IP sliding window rate limiting (`RATE_LIMIT_MAX = 10` requests/hour) returning HTTP 429. |
 | **Cross-Viewport Layout Overflow** | Poor mobile experience | Medium | Comprehensive Playwright test suite validating 375px, 768px, and 1280px viewports. |
 
 ---
@@ -337,7 +337,7 @@ This PRD directly aligns with the strategic vision set forth in `docs/Vision.md`
 - **AC-4 (Product Q&A Scenario)**: Inquiring about UltraSound Pro Headphones returns £149 price, ANC feature, and 40hr battery specs.
 - **AC-5 (Escalation Handoff)**: Requesting a human agent triggers `shouldEscalate: true`, renders inline and sidebar Handoff Summary Cards, and displays agent connection message.
 - **AC-6 (Live Telemetry Update)**: Telemetry sidebar reflects accurate intent, sentiment badge color, turn count increment, and latency on every turn.
-- **AC-7 (Rate Limit Enforcement)**: Exceeding 30 requests/hour from single IP returns HTTP 429 and renders rate limit banner.
+- **AC-7 (Rate Limit Enforcement)**: Exceeding `RATE_LIMIT_MAX` (default 10) requests/hour from a single IP returns HTTP 429 and renders rate limit banner.
 - **AC-8 (E2E Test Suite Pass)**: All Playwright tests pass cleanly across Desktop (1280x800), Tablet (768x1024), and Mobile (375x667) viewports.
 
 ---

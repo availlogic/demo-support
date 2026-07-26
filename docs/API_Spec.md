@@ -206,12 +206,12 @@ Occurs when the request payload is malformed or missing the required `message` f
 ```
 
 ### 4.2 HTTP 429 Too Many Requests (Rate Limit Exceeded)
-Occurs when the IP address exceeds 30 requests per hour tracked in `RATE_LIMIT_KV`.
+Occurs when the IP address exceeds `RATE_LIMIT_MAX` (default 10) requests within a rolling 1-hour window tracked in `RATE_LIMIT_KV` (`rate:{IP}`). Includes a `Retry-After` HTTP header indicating seconds until retry.
 ```json
 {
-  "error": "Rate Limit Exceeded",
+  "error": "Too Many Requests",
   "message": "This demo has reached its usage limit. Visit availlogic.com to see how we can build this for your business.",
-  "resetInSeconds": 1840
+  "retryAfter": 1840
 }
 ```
 

@@ -129,21 +129,23 @@ This document specifies the integration test suite for the **TechGear Support Ch
 
 #### Scenario ID: `IT-KV-01`
 - **Boundary**: Edge Middleware (`_middleware.ts`) ↔ Cloudflare KV (`RATE_LIMIT_KV`).
-- **Objective**: Verify IP request counting, expiration TTL, and HTTP 429 enforcement.
+- **Objective**: Verify IP timestamp array logging, sliding window filtering, expiration TTL, and HTTP 429 enforcement.
 - **Preconditions**: Test harness mocking `RATE_LIMIT_KV` namespace.
 - **Steps**:
-  1. Execute 30 sequential requests from simulated IP `192.168.1.100`.
-  2. Verify requests 1 through 30 return HTTP 200 OK.
-  3. Inspect KV key `ratelimit:192.168.1.100` → Count equals `30`.
-  4. Execute 31st request from same IP.
+  1. Execute 10 sequential requests from simulated IP `192.168.1.100`.
+  2. Verify requests 1 through 10 return HTTP 200 OK.
+  3. Inspect KV key `rate:192.168.1.100` -> Array contains 10 millisecond timestamps.
+  4. Execute 11th request from same IP within the same hour.
 - **Expected Result**:
-  - Request 31 is intercepted by `_middleware.ts`.
+  - Request 11 is intercepted by `_middleware.ts`.
   - HTTP status code `429 Too Many Requests` is returned immediately without invoking LLM endpoint.
+  - Response headers contain `Retry-After` header indicating remaining seconds.
   - Response body contains JSON error object:
     ```json
     {
-      "error": "Rate limit exceeded",
-      "message": "This demo has reached its usage limit."
+      "error": "Too Many Requests",
+      "message": "This demo has reached its usage limit. Visit availlogic.com to see how we can build this for your business.",
+      "retryAfter": 3600
     }
     ```
 

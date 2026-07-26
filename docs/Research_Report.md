@@ -87,7 +87,7 @@ This research report synthesizes market benchmarks, competitive dynamics (Interc
 * **Styling Strategy**: Vanilla CSS with structured tokens (or TailwindCSS utility framework). Enforces strict design constraints (Light mode, Slate-50 chat area, Teal-600 primary accent, Blue-50 user tint).
 * **Backend Runtime**: Cloudflare Pages Functions (`/api/chat`). Serverless edge deployment provides global low-latency execution, zero cold starts, and seamless binding integration.
 * **LLM Engine**: Anthropic API (`claude-3-5-sonnet-20241022`). Offers superior instruction adherence, precise JSON structured output formatting for metadata telemetry, and empathetic British English tone modeling.
-* **Edge Storage & Security**: Cloudflare KV (`RATE_LIMIT_KV`) for IP-based rate-limiting enforcement (`RATE_LIMIT_MAX` requests/hour).
+* **Edge Storage & Security**: Cloudflare KV (`RATE_LIMIT_KV`, `rate:{IP}`) for IP-based sliding window rate-limiting enforcement (`RATE_LIMIT_MAX` default 10 requests/hour).
 
 ### 2. Architectural Comparison: RAG vs. Structured Prompt Context
 For a fixed mock catalog (5 products, 4 order scenarios), embedding full structured JSON context into the system prompt guarantees sub-2.0s latency and 100% deterministic accuracy without the vector database retrieval overhead required for multi-thousand product enterprise catalogs.

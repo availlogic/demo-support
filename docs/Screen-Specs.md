@@ -88,7 +88,7 @@ This document provides complete, implementation-ready component and state specif
 | **Submitting / Loading** | Form submitted / Quick Action clicked | Input disabled. Animated typing indicator dots visible in stream. |
 | **Populated** | API returns response | New bot message bubble appends to bottom of stream. Auto-scrolls to bottom. |
 | **Escalated State** | Escalation trigger met | Inline Handoff Summary Card appends, followed by Agent Transfer notice. |
-| **Rate Limited (429)** | Exceeded 30 req/hr | Chat input disabled with rate limit banner across header. |
+| **Rate Limited (429)** | Exceeded `RATE_LIMIT_MAX` req/hr | Chat input disabled with rate limit banner across header. |
 
 ---
 

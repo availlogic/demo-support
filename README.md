@@ -15,7 +15,7 @@ The **TechGear Support Chat Widget** is an enterprise-grade e-commerce customer 
 - **Frontend**: React 18 SPA built with Vite, TypeScript, and vanilla CSS design tokens (Teal-600 `#0D9488`, Slate-50 `#F8FAFC`, Blue-50 `#EFF6FF`).
 - **Edge Backend**: Cloudflare Pages Functions (`/api/chat`) running on Node.js 20.x edge runtime.
 - **LLM Gateway**: Anthropic Messages API (`claude-3-5-sonnet-20241022`).
-- **Rate Limiting**: IP-based rate limiting via Cloudflare KV (`RATE_LIMIT_KV`, max 30 req/hr per IP).
+- **Rate Limiting**: IP-based sliding window rate limiting via Cloudflare KV (`RATE_LIMIT_KV`, `rate:{IP}`, default max 10 req/hr per IP).
 - **Data Layer**: In-memory static mock datasets (`src/data/products.ts`, `src/data/orders.ts`, `src/data/policies.ts`).
 
 ---

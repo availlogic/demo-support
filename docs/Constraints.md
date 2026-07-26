@@ -27,7 +27,7 @@
 
 ## 4. Performance & Operational Constraints
 - **Response Latency Target**: 1.2s - 2.0s average AI turn latency.
-- **Rate Limiting**: Enforced at `/api/chat` via IP-based KV tracking (`RATE_LIMIT_MAX` requests/hour) returning HTTP 429 when exceeded.
+- **Rate Limiting**: Enforced at `/api/chat` via IP-based KV sliding window tracking (`rate:{IP}`, `RATE_LIMIT_MAX` default 10 requests/hour) returning HTTP 429 when exceeded.
 
 ## 5. Development & Testing Constraints
 - **Methodology**: Strict Test-Driven Development (TDD).

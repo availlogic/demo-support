@@ -431,7 +431,7 @@ All code changes must follow mandatory Test-Driven Development (TDD) principles:
 - `ChatMessage`: Renders user vs bot message styling and markdown formatting cleanly.
 - `HandoffCard`: Renders summary, key issue, suggested action, and sentiment badge.
 - `SentimentBadge`: Displays accurate status colors (neutral, positive, frustrated, angry).
-- `/api/chat`: Valid message returns reply + metadata; rate limit via `RATE_LIMIT_KV` enforces `RATE_LIMIT_MAX` returning HTTP 429.
+- `/api/chat`: Valid message returns reply + metadata; rate limit via `RATE_LIMIT_KV` (`rate:{IP}`) enforces `RATE_LIMIT_MAX` sliding window log returning HTTP 429.
 
 ### 10.3 E2E Automation Testing with Playwright
 All end-to-end user interactions and workflow scenarios must be covered by automated Playwright browser tests:

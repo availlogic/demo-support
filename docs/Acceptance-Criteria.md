@@ -120,7 +120,7 @@ This document specifies the deterministic Acceptance Criteria (AC) and Definitio
 
 - **Feature Name**: HTTP 429 Rate Limit Enforcement & Failure Fallbacks
 - **Acceptance Conditions**:
-  - [ ] Exceeding 30 requests/hour per IP (`RATE_LIMIT_KV`) returns HTTP 429.
+  - [ ] Exceeding `RATE_LIMIT_MAX` (default 10) requests/hour per IP (`RATE_LIMIT_KV`, `rate:{IP}`) returns HTTP 429.
   - [ ] Displays `RateLimitBanner` across header with commercial message: *"This demo has reached its usage limit. Visit availlogic.com to see how we can build this for your business."*.
   - [ ] Disables chat input and quick action buttons when rate limited.
   - [ ] Displays inline error notification on API network timeout/failure without crashing UI.

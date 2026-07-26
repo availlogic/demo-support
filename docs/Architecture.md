@@ -35,7 +35,7 @@ The **TechGear Support Chat Widget** is a serverless, hybrid human-AI customer s
 │   ┌──────────────────────────────────────────────────────────────────────────┐   │
 │   │ Middleware Layer (`functions/api/_middleware.ts`)                         │   │
 │   │ - IP Extraction & CORS                                                   │   │
-│   │ - KV Rate Limit Enforcement (RATE_LIMIT_KV: 30 req/hr)                  │   │
+│   │ - KV Sliding Window Rate Limit Enforcement (RATE_LIMIT_KV: rate:{IP})       │   │
 │   └──────────────────────────────────┬───────────────────────────────────────┘   │
 │                                      │ (Pass)                                    │
 │   ┌──────────────────────────────────▼───────────────────────────────────────┐   │
@@ -187,14 +187,13 @@ sequenceDiagram
     Hook->>UI: Append User Message & set isTyping = true
     Hook->>MW: POST /api/chat { message, conversationHistory }
     
-    MW->>KV: GET ratelimit:{ip}
-    alt Limit Exceeded (> 30 req/hr)
-        KV-->>MW: count >= 30
-        MW-->>Hook: HTTP 429 Too Many Requests
+    MW->>KV: GET rate:{ip}
+    MW->>MW: Filter timestamps older than 1hr (now - ts < 3600000)
+    alt Limit Exceeded (timestamps.length >= RATE_LIMIT_MAX)
+        MW-->>Hook: HTTP 429 Too Many Requests (with Retry-After header)
         Hook->>UI: Display RateLimitBanner
     else Limit OK
-        KV-->>MW: count < 30
-        MW->>KV: PUT ratelimit:{ip} (increment count, TTL 3600s)
+        MW->>KV: PUT rate:{ip} (append now timestamp, expirationTtl: 3600s)
         MW->>CF: Forward Request
         
         CF->>CF: Truncate history to last 10 turns
@@ -251,7 +250,7 @@ sequenceDiagram
 ### 5.2 Error Handling & Fallbacks
 1. **LLM JSON Schema Disruption**: If the LLM returns invalid JSON or unparseable metadata, `chat.ts` catches the exception and returns a fallback JSON response containing the raw text reply with default `neutral` metadata.
 2. **Network Disruption**: If the API call fails or times out, the client catches the network exception and appends an empathetic retry message ("I'm having a temporary issue. Please try sending your message again.") without breaking application state.
-3. **Rate Limiting (HTTP 429)**: Exceeding 30 requests/hour per IP triggers a clean 429 HTTP status and renders `RateLimitBanner` guiding users to `availlogic.com`.
+3. **Rate Limiting (HTTP 429)**: Exceeding `RATE_LIMIT_MAX` (default 10 requests/hour) per IP triggers a clean 429 HTTP status with `Retry-After` header and renders `RateLimitBanner` guiding users to `availlogic.com`. If KV fails, requests fail open to ensure service availability.
 
 ### 5.3 Security & Regulatory Compliance
 - **EU AI Act Article 50 Disclosure**: Initial bot welcome message explicitly states: *"Hi! I'm TechGear's AI assistant..."* making AI identity clear upfront.
@@ -291,7 +290,7 @@ Desktop Viewport (>= 1024px)       Tablet Viewport (768px - 1023px)    Mobile Vi
 | **FR-5** | `src/data/products.ts`, `src/data/orders.ts` | Static catalog (5 items) and simulated order DB lookup logic in system prompt. |
 | **FR-6** | `functions/api/chat.ts`, `InsightsSidebar.tsx` | Structured JSON metadata return & live telemetry rendering. |
 | **FR-7** | `HandoffCard.tsx`, `chat.ts` system prompt | `shouldEscalate` logic & dual-location Handoff Summary Card rendering. |
-| **FR-8** | `functions/api/_middleware.ts`, `RateLimitBanner.tsx` | Cloudflare KV IP rate limiting (30 req/hr) & HTTP 429 banner. |
+| **FR-8** | `functions/api/_middleware.ts`, `RateLimitBanner.tsx` | Cloudflare KV sliding window IP rate limiting (`rate:{IP}`) & HTTP 429 banner. |
 | **NFR-1** | `api.ts`, `useTelemetry.ts` | Latency tracking with `performance.now()`, sub-2.0s target monitoring. |
 | **NFR-2** | `index.css` | Light mode Teal-600/Slate-50 design tokens, min 44x44px touch targets. |
 | **NFR-3** | `useViewport.ts`, CSS Media Queries | Desktop dual-column, Tablet drawer toggle, Mobile inline card layout. |

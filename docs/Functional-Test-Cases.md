@@ -187,9 +187,9 @@ This document specifies the complete functional test suite for the **TechGear Su
 #### Feature: HTTP 429 Rate Limit Enforcement
 - **Test Case ID**: `FT-ERR-01`
 - **Feature Name**: Rate Limit Exceeded Banner & Input Lockdown
-- **Preconditions**: IP request counter reaches 30 requests/hour (`RATE_LIMIT_KV`).
+- **Preconditions**: IP timestamp log reaches `RATE_LIMIT_MAX` (default 10) requests within 1 hour in `RATE_LIMIT_KV` (`rate:{IP}`).
 - **Steps**:
-  1. Submit 31st request from same IP.
+  1. Submit 11th request from same IP.
   2. Observe chat widget response.
 - **Expected Result**:
   - API returns HTTP 429 status.

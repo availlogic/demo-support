@@ -65,7 +65,7 @@ During cross-domain specification analysis, the following issues were identified
 - **Scope**: Boundaries between React SPA, Cloudflare Pages Functions (`/api/chat`), rate-limiting middleware (`_middleware.ts`), and mock datasets (`orders.ts`, `products.ts`).
 - **Key Boundaries**:
   - `POST /api/chat` contract validation (headers, payload schema, metadata response).
-  - IP-based rate limiting via Cloudflare KV (`RATE_LIMIT_KV` limit of 30 req/hr).
+  - IP-based sliding window rate limiting via Cloudflare KV (`RATE_LIMIT_KV`, `rate:{IP}`, default 10 req/hr).
   - Anthropic Messages API payload construction and JSON fallback parser resilience.
   - State synchronization between LLM response `metadata` and `InsightsSidebar` telemetry.
 - **Execution Target**: Vitest edge integration suite & HTTP API harness.

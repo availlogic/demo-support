@@ -222,27 +222,34 @@ export const POLICIES = {
 
 ## 3. Key-Value Data Store Specification (`RATE_LIMIT_KV`)
 
-Cloudflare KV is bound in `wrangler.toml` under `binding = "RATE_LIMIT_KV"`.
+Cloudflare KV is bound in `wrangler.toml` under `binding = "RATE_LIMIT_KV"`. It implements a **Sliding Window Log** algorithm for IP-based rate limiting across all live demos.
 
 ### 3.1 Key Naming Convention
 ```text
-Key Format: ratelimit:{client_ip}
-Example:    ratelimit:203.0.113.195
+Key Format: rate:{client_ip}
+Example:    rate:203.0.113.195
 ```
 
 ### 3.2 Value Data Structure
+The value is a JSON array of millisecond timestamps (`number[]`) representing request timestamps within the past 1-hour window:
 ```json
-{
-  "count": 14,
-  "firstRequestTimestamp": 1784918400000,
-  "resetAt": 1784922000000
-}
+[
+  1784918400000,
+  1784918430000,
+  1784918500000
+]
 ```
 
-### 3.3 Access & Expiration Parameters
-- **Expiration TTL**: 3600 seconds (1 hour rolling window).
-- **Max Request Threshold (`RATE_LIMIT_MAX`)**: Default `30` requests per hour per IP.
-- **Eviction Strategy**: Automatic Cloudflare KV key expiration based on TTL.
+### 3.3 Access, Cleanup & Expiration Parameters
+- **Sliding Window Duration**: 3,600,000 ms (1 hour).
+- **Core Cleanup Mechanism**: Every request filters out array elements older than 1 hour (`now - ts < 3600000`).
+- **Expiration TTL (`expirationTtl`)**: 3600 seconds. Used strictly for cleaning up inactive keys in Cloudflare KV; it does NOT clean up individual entries inside the timestamp array.
+- **Max Request Threshold (`RATE_LIMIT_MAX`)**: Configurable environment variable, default `10` requests per hour per IP.
+- **Fail-Open Policy**: If KV operations encounter errors, the middleware logs the exception and permits the request to proceed (fail-open) to prevent rate limiting infrastructure issues from blocking users.
+- **Known Trade-offs**:
+  1. *Eventual Consistency*: KV updates take up to several seconds to propagate across all Cloudflare edge nodes.
+  2. *Non-atomic RMW*: High-concurrency requests within milliseconds may read stale arrays.
+
 
 ---
 
